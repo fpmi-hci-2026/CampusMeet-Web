@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusMeet — Афиша</title>
+  <style>
+    :root{color-scheme:light dark;--bg:#fff;--ink:#171717;--muted:#5d5d5d;--line:#ddd}
+    @media(prefers-color-scheme:dark){:root{--bg:#171717;--ink:#f4f4f4;--muted:#b4b4b4;--line:#444}}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+    header,main,footer{max-width:1040px;margin:auto;padding:24px}header{border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    h1{font:clamp(38px,7vw,72px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:40px 0 16px}h2{font:28px/1.2 Georgia,serif}
+    .meta,footer{color:var(--muted);font-size:14px}.event{padding:24px 0;border-top:1px solid var(--line)}button{font:inherit;padding:10px 20px;min-height:44px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}button:focus-visible{outline:3px solid var(--muted);outline-offset:4px}footer{margin-top:48px;border-top:1px solid var(--line)}
+  </style>
+</head>
+<body>
+  <header><strong>CampusMeet / EventHub</strong><span class="meta">Студенческие встречи и IT-сообщества</span></header>
+  <main>
+    <p class="meta">Лабораторная №4 · Демонстрационная афиша</p>
+    <h1>Встречаемся<br>на кампусе.</h1>
+    <p>Митапы, хакатоны и воркшопы для тех, кто хочет учиться и создавать вместе.</p>
+    <p id="status" role="status" aria-live="polite">Загружаем события…</p>
+    <section id="events" aria-label="Ближайшие мероприятия"></section>
+    <button id="reload" type="button">Обновить афишу</button>
+  </main>
+  <footer>Учебная демонстрация CampusMeet · БГУ ФПМИ · 2026–2027</footer>
+  <script>
+    const status = document.getElementById('status');
+    const list = document.getElementById('events');
+    const button = document.getElementById('reload');
+    async function refresh() {
+      button.disabled = true;
+      status.textContent = 'Загружаем события…';
+      list.replaceChildren();
+      try {
+        const response = await fetch('/api/events', { signal: AbortSignal.timeout(7000) });
+        if (!response.ok) throw new Error('API unavailable');
+        const data = await response.json();
+        data.items.forEach(event => {
+          const article = document.createElement('article');
+          article.className = 'event';
+          const heading = document.createElement('h2');
+          heading.textContent = event.title;
+          const time = document.createElement('p');
+          time.className = 'meta';
+          time.textContent = new Date(event.start_time).toLocaleString('ru-RU', { dateStyle: 'long', timeStyle: 'short' });
+          const capacity = document.createElement('p');
+          capacity.textContent = event.free_spots > 0 ? `Свободных мест: ${event.free_spots}` : 'Свободных мест пока нет';
+          article.append(heading, time, capacity);
+          list.append(article);
+        });
+        status.textContent = data.items.length ? `Найдено мероприятий: ${data.total}` : 'Ближайших мероприятий пока нет.';
+      } catch {
+        status.textContent = 'Не удалось загрузить афишу. Попробуйте обновить страницу позже.';
+      } finally {
+        button.disabled = false;
+      }
+    }
+    button.addEventListener('click', refresh);
+    refresh();
+  </script>
+</body>
+</html>
