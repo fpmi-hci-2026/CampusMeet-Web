@@ -1,0 +1,139 @@
+.layout {
+  display: grid;
+  gap: var(--s-5);
+  grid-template-areas: "back" "head" "cover" "side" "main";
+}
+
+.back {
+  grid-area: back;
+  justify-self: start;
+  margin-left: calc(var(--s-3) * -1);
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.head {
+  grid-area: head;
+  display: grid;
+  gap: var(--s-3);
+}
+
+.kind {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: var(--step--1);
+}
+
+.title {
+  font-size: var(--step-4);
+  letter-spacing: -0.03em;
+  max-width: 20ch;
+}
+
+.facts {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts li {
+  display: flex;
+  gap: var(--s-3);
+  align-items: flex-start;
+}
+
+.facts svg {
+  flex: none;
+  margin-top: 0.2em;
+  color: var(--text-tertiary);
+}
+
+.address {
+  display: block;
+  color: var(--text-tertiary);
+  font-size: var(--step--1);
+}
+
+.cover {
+  grid-area: cover;
+  /* Phones: the artwork is decorative and would push the registration panel below the fold. */
+  display: none;
+}
+
+@media (min-width: 36em) {
+  .cover {
+    display: block;
+  }
+}
+
+.cover img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-m);
+}
+
+.side {
+  grid-area: side;
+}
+
+.main {
+  grid-area: main;
+  display: grid;
+  gap: var(--s-7);
+  min-width: 0;
+}
+
+.main h2 {
+  margin-bottom: var(--s-4);
+}
+
+.description {
+  max-width: 38rem;
+  font-size: var(--step-1);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: var(--s-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tags a {
+  min-height: 32px;
+  padding-inline: var(--s-3);
+  text-decoration: none;
+}
+
+.programme {
+  scroll-margin-top: 6rem;
+}
+
+@media (min-width: 64em) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    grid-template-areas:
+      "back back"
+      "head head"
+      "cover side"
+      "main side";
+    column-gap: var(--s-7);
+    align-items: start;
+  }
+
+  .side {
+    position: sticky;
+    top: calc(var(--header-h) + var(--s-5));
+  }
+}

@@ -1,0 +1,36 @@
+.title {
+  font-size: var(--step-4);
+  letter-spacing: -0.03em;
+}
+
+.filtersSkeleton {
+  height: 10rem;
+  margin-bottom: var(--s-5);
+}
+
+.month + .month {
+  margin-top: var(--s-6);
+}
+
+.monthTitle {
+  position: sticky;
+  top: calc(var(--header-h) + var(--safe-top));
+  z-index: 2;
+  padding-block: var(--s-3);
+  background: var(--surface-canvas);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-4);
+  margin-top: var(--s-6);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--line-subtle);
+  color: var(--text-secondary);
+}

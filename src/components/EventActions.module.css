@@ -1,0 +1,37 @@
+.panel {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  border: 1px solid var(--line-default);
+  border-radius: var(--radius-m);
+}
+
+.note {
+  color: var(--text-tertiary);
+  font-size: var(--step--1);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-weight: 700;
+}
+
+.status[data-tone="accent"] {
+  color: var(--accent);
+}
+
+.status[data-tone="warn"] {
+  color: var(--warn-ink);
+}
+
+.buttons {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.buttonSkeleton {
+  display: block;
+  height: var(--tap);
+}
