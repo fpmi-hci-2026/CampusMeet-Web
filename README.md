@@ -22,6 +22,11 @@
 
 Результаты проверки (Lighthouse mobile, W3C Nu Html Checker, Chrome/Firefox/WebKit) — в отчёте ЛР8 репозитория CampusMeet.
 
+## Демо в облаке
+
+- Веб-приложение (Vercel): https://campusmeet-web.vercel.app
+- API (Render): https://campusmeet-api.onrender.com/docs — бесплатный тариф засыпает без запросов, первый запрос может идти ~30 с
+
 ## Installation
 
 Node.js 20.9+ и запущенный [CampusMeet-Server](https://github.com/fpmi-hci-2026/CampusMeet-Server) (по умолчанию `http://127.0.0.1:8000/api/v1`).
