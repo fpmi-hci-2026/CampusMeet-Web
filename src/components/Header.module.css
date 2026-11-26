@@ -1,0 +1,126 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding-top: var(--safe-top);
+  background: color-mix(in srgb, var(--surface-canvas) 92%, transparent);
+  backdrop-filter: saturate(1.4) blur(12px);
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  height: var(--header-h);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--tap);
+  text-decoration: none;
+  margin-right: auto;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--surface-inverse);
+  color: var(--text-inverse);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 0.9rem;
+  letter-spacing: -0.04em;
+}
+
+.word {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.nav {
+  display: none;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+.profileName {
+  display: none;
+}
+
+.login span {
+  /* icon-only on narrow phones, but the label stays available to screen readers */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.login {
+  padding-inline: var(--s-3);
+}
+
+@media (min-width: 30em) {
+  .login span {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+  }
+}
+
+@media (min-width: 56.25em) {
+  .brand {
+    margin-right: var(--s-4);
+  }
+
+  .nav {
+    display: flex;
+    align-items: stretch;
+    gap: var(--s-1);
+    margin-right: auto;
+    height: 100%;
+  }
+
+  .link {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 var(--s-3);
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-weight: 500;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+
+  .link:hover {
+    color: var(--text-primary);
+  }
+
+  .link[aria-current="page"] {
+    color: var(--text-primary);
+    border-bottom-color: var(--line-strong);
+  }
+
+  .mobileOnly {
+    display: none;
+  }
+
+  .profileName {
+    display: inline;
+  }
+}

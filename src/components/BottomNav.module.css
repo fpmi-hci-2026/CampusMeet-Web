@@ -1,0 +1,57 @@
+.bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 40;
+  padding-bottom: var(--safe-bottom);
+  padding-inline: var(--safe-left) var(--safe-right);
+  background: color-mix(in srgb, var(--surface-canvas) 94%, transparent);
+  backdrop-filter: saturate(1.4) blur(12px);
+  border-top: 1px solid var(--line-subtle);
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  height: var(--bottom-nav-h);
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 100%;
+  min-height: var(--tap);
+  color: var(--text-tertiary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.item[aria-current="page"] {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.item:focus-visible {
+  outline-offset: -4px;
+}
+
+/* leave room for the bar so content is never hidden behind it */
+:global(body) {
+  padding-bottom: calc(var(--bottom-nav-h) + var(--safe-bottom));
+}
+
+@media (min-width: 56.25em) {
+  .bar {
+    display: none;
+  }
+
+  :global(body) {
+    padding-bottom: 0;
+  }
+}
