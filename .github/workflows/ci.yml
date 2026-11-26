@@ -1,0 +1,103 @@
+# CampusMeet-Web CI (Lab 8): quality gate + unit tests → E2E against the real API → production build & image.
+name: Web CI
+on:
+  push:
+    branches: [main, develop, lab8]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Code quality (ESLint, TypeScript, Semgrep, npm audit, SonarCloud*)
+    runs-on: ubuntu-latest
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - name: Unit tests (Vitest)
+        run: npm test
+      - name: Dependency audit (production deps, high+)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Semgrep SAST (blocking)
+        run: pipx run semgrep scan --config p/default --config p/react --metrics=off --error --exclude node_modules --exclude .next
+      - name: SonarCloud quality gate (runs when SONAR_TOKEN is configured)
+        if: env.SONAR_TOKEN != ''
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        with:
+          args: >-
+            -Dsonar.host.url=https://sonarcloud.io
+            -Dsonar.organization=${{ env.SONAR_ORGANIZATION }}
+            -Dsonar.qualitygate.wait=true
+
+  e2e:
+    name: E2E (Playwright, Chromium mobile + Firefox) against CampusMeet-Server
+    needs: quality
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:8000/api/v1
+      API_INTERNAL_URL: http://127.0.0.1:8000/api/v1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: fpmi-hci-2026/CampusMeet-Server
+          ref: ${{ vars.SERVER_REF || 'main' }}
+          path: server
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Start API
+        working-directory: server
+        run: |
+          pip install -r requirements.txt
+          CAMPUSMEET_DB=/tmp/e2e.db CAMPUSMEET_JWT_SECRET=ci-e2e-secret-0123456789abcdef nohup uvicorn campusmeet.app:app --port 8000 > /tmp/api.log 2>&1 &
+          for _ in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/api/v1/health && exit 0; sleep 1; done; cat /tmp/api.log; exit 1
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox
+      - run: npm run build
+      - name: Playwright
+        run: npx playwright test
+      - name: W3C HTML validation (vnu)
+        run: |
+          (npm run start > /tmp/web.log 2>&1 &) ; sleep 5
+          node scripts/validate-html.mjs http://localhost:3000 html-validation
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-report
+          path: |
+            playwright-report
+            html-validation/summary.md
+
+  build:
+    name: Docker image
+    needs: [quality, e2e]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build production image
+        run: docker build --build-arg NEXT_PUBLIC_API_BASE_URL=${{ vars.PUBLIC_API_URL || 'http://127.0.0.1:8000/api/v1' }} -t campusmeet-web:${{ github.sha }} .
+      - name: Container starts and serves HTML
+        run: |
+          docker run -d --name web -p 3000:3000 -e API_INTERNAL_URL=http://127.0.0.1:9/none campusmeet-web:${{ github.sha }}
+          for _ in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/login | grep -q "Вход" && exit 0; sleep 1; done
+          docker logs web; exit 1
