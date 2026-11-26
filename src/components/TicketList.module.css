@@ -1,0 +1,105 @@
+.tabs {
+  display: flex;
+  gap: var(--s-2);
+  margin-bottom: var(--s-5);
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.tab {
+  min-height: var(--tap);
+  padding: 0 var(--s-3);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  color: var(--text-secondary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+  color: var(--text-primary);
+  border-bottom-color: var(--line-strong);
+}
+
+.list {
+  display: grid;
+  gap: var(--s-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 64em) {
+  .list {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ticket = body + perforated stub with the QR code */
+.ticket {
+  display: grid;
+  border: 1px solid var(--line-default);
+  border-radius: var(--radius-m);
+  overflow: hidden;
+}
+
+.info {
+  display: grid;
+  gap: var(--s-2);
+  align-content: start;
+  padding: var(--s-5);
+}
+
+.title {
+  font-size: var(--step-2);
+}
+
+.title a {
+  text-decoration: none;
+}
+
+.title a:hover {
+  text-decoration: underline;
+}
+
+.meta {
+  color: var(--text-secondary);
+  font-size: var(--step--1);
+}
+
+.code {
+  margin-top: var(--s-2);
+  color: var(--text-tertiary);
+  font-size: var(--step--1);
+}
+
+.cancel {
+  justify-self: start;
+  margin-left: calc(var(--s-3) * -1);
+  color: var(--danger);
+}
+
+.stub {
+  display: grid;
+  place-items: center;
+  padding: var(--s-5);
+  border-top: 2px dashed var(--line-default);
+  background: var(--surface-sunken);
+}
+
+.ticket[data-status="cancelled"],
+.ticket[data-status="no_show"] {
+  opacity: 0.7;
+}
+
+@media (min-width: 36em) {
+  .ticket {
+    grid-template-columns: 1fr auto;
+  }
+
+  .stub {
+    border-top: 0;
+    border-left: 2px dashed var(--line-default);
+  }
+}

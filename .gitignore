@@ -20,3 +20,10 @@ yarn-error.log*
 # OS
 .DS_Store
 Thumbs.db
+
+# Lab 8
+*.tsbuildinfo
+next-env.d.ts
+playwright-report/
+test-results/
+.vercel

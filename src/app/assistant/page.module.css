@@ -1,0 +1,26 @@
+.layout {
+  display: grid;
+  /* minmax(0, …): the horizontally scrolling suggestions must not widen the column */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-6);
+}
+
+.chat {
+  min-width: 0;
+}
+
+.agent {
+  min-width: 0;
+}
+
+@media (min-width: 64em) {
+  .layout {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    column-gap: var(--s-7);
+    align-items: start;
+  }
+
+  .layout > header {
+    grid-column: 1 / -1;
+  }
+}

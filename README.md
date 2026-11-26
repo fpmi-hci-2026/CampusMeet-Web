@@ -1,64 +1,66 @@
-# CampusMeet-Web (Панель организатора и портал мероприятий)
-
-> **Статус репозитория:** Каркас веб-клиента для Лабораторной работы №1. На данном этапе настроена базовая проектная конфигурация (Node.js / Next.js / Tailwind CSS) и согласованы требования к веб-панели организатора. Разработка экранных форм, верстка компонентов и интеграция с REST API запланированы на Лабораторные работы №5–6.
+# CampusMeet-Web
 
 ## Project Name
-**CampusMeet-Web** — веб-приложение экосистемы CampusMeet для организаторов мероприятий, модераторов контента и участников десктопного веб-портала.
+
+**CampusMeet-Web** — адаптивное веб-приложение платформы CampusMeet (ФПМИ БГУ): афиша мероприятий, регистрация с листом ожидания, QR-билеты, личная программа докладов, кабинет организатора и ИИ-ассистент. Лабораторная работа №8 по ПЧМИ, 2026–2027.
 
 ## Description
-CampusMeet-Web представляет собой модульное веб-приложение, предназначенное для администрирования жизненного цикла студенческих и IT-мероприятий: создание страниц и анонсов, настройка гибких квот и условий регистрации, визуальный конструктор тайминга и треков программы, модерация заявок докладчиков (Call for Papers), проведение экстренных push-рассылок и аналитика посещаемости в реальном времени. Приложение оптимизировано для работы на стационарных ПК и ноутбуках с клавиатурно-мышиным вводом и разрешением экранов от 1366x768 до 4K.
+
+| Раздел | Маршрут | Что умеет |
+|:--|:--|:--|
+| Афиша | `/` | серверный рендеринг, поиск, фильтры по формату, теме, наличию мест, прошедшим; сортировка; группировка по месяцам; фильтры в URL (ссылкой можно поделиться, работает без JS) |
+| Мероприятие | `/events/[id]` | описание, площадка, заполненность, запись / лист ожидания / отмена, программа со звёздочками |
+| Билеты | `/tickets` | QR-код (подписанный сервером payload), позиция в очереди, отмена, архив |
+| Моя программа | `/schedule` | выбранные доклады по дням, подсветка пересечений |
+| Ассистент | `/assistant` | чат-бот поверх API + инструкции и конфиги для подключения ИИ-агента через MCP |
+| Кабинет | `/organizer`, `/organizer/new`, `/organizer/events/[id]` | KPI, таблица мероприятий, создание и редактирование (`If-Match`), редактор программы, участники, статистика |
+| Аккаунт | `/login`, `/register`, `/profile` | JWT-сессия с автоматическим обновлением, активные сеансы, выход |
+
+Стек: Next.js 16 (App Router, React 19, Server Components), TypeScript, CSS Modules + дизайн-токены (custom properties), SWR, lucide-react, qrcode. Дизайн-система — ЛР5 (монохромная редакционная база, изумрудный только для статусов); шрифт заголовков Newsreader заменён на Literata, т. к. в Newsreader нет кириллицы.
+
+Требования к вёрстке: mobile-first, CSS Grid/Flexbox и media queries, `clamp()`-типографика, нет горизонтального скролла 320–1920 px, `<picture>` с AVIF/WebP и `srcset`, `loading="lazy"`, SVG-иконки, тач-цели ≥ 44 px, `env(safe-area-inset-*)`, фиксированные шапка и нижняя навигация, `prefers-color-scheme` + ручной переключатель темы, `prefers-reduced-motion`, видимый `:focus-visible`, skip-link, PWA-manifest.
+
+Результаты проверки (Lighthouse mobile, W3C Nu Html Checker, Chrome/Firefox/WebKit) — в отчёте ЛР8 репозитория CampusMeet.
 
 ## Installation
-Подготовка окружения веб-приложения для последующей разработки (Лабораторные работы №5–6):
 
-1. **Клонирование репозитория:**
-   ```bash
-   git clone git@github.com:fpmi-hci-2026/CampusMeet-Web.git
-   cd CampusMeet-Web
-   ```
+Node.js 20.9+ и запущенный [CampusMeet-Server](https://github.com/fpmi-hci-2026/CampusMeet-Server) (по умолчанию `http://127.0.0.1:8000/api/v1`).
 
-2. **Установка зависимостей окружения (Node.js 20+ LTS):**
-   ```bash
-   npm install
-   ```
+```bash
+git clone git@github.com:fpmi-hci-2026/CampusMeet-Web.git
+cd CampusMeet-Web
+cp .env.example .env.local     # при необходимости поменяйте адрес API
+npm ci
+npm run dev                    # http://localhost:3000
+```
 
-3. **Конфигурация переменных окружения:**
-   Параметры подключения к API шлюзу и внешним сервисам геокодирования и календаря:
-   - `NEXT_PUBLIC_API_BASE_URL`: URL шлюза API (по умолчанию `http://localhost:8000/api/v1`).
-   - `NEXT_PUBLIC_NOMINATIM_URL`: Базовый URL OpenStreetMap Nominatim API (`https://nominatim.openstreetmap.org`).
-   - `NEXT_PUBLIC_NAGER_DATE_URL`: Базовый URL производственного календаря (`https://date.nager.at/api/v3`).
-
-## Sub modules
-Согласно требованиям преподавателя для подгрупп 12а и 12б, проект CampusMeet разделен на 4 репозитория:
-* **[CampusMeet (Основной репозиторий для документации)](https://github.com/fpmi-hci-2026/CampusMeet):** `git@github.com:fpmi-hci-2026/CampusMeet.git` — центральный репозиторий документации проекта, содержащий системную архитектуру, академические отчеты по курсу ПЧМИ (`docs/reports/`), результаты исследования аудитории (`docs/survey/`), интерактивный сайт GitHub Pages и проектную вики-базу знаний.
-* **[CampusMeet-Server (Репозиторий для серверного приложения и API)](https://github.com/fpmi-hci-2026/CampusMeet-Server):** `git@github.com:fpmi-hci-2026/CampusMeet-Server.git` — серверная часть и REST API шлюз (FastAPI / Python) для бизнес-логики, управления событиями, схемы реляционной базы данных (`database/schema.sql`), криптографической валидации токенов HMAC-SHA256 и интеграции с внешними API.
-* **[CampusMeet-Mobile (Репозиторий для мобильного клиента)](https://github.com/fpmi-hci-2026/CampusMeet-Mobile):** `git@github.com:fpmi-hci-2026/CampusMeet-Mobile.git` — кроссплатформенный мобильный клиент (iOS/Android), оптимизированный для участников событий и волонтеров на входе (офлайн-билеты с динамическим QR-кодом, камера-сканер, тайминг докладов «Моя программа»).
+Продакшн: `npm run build && npm start`, либо Docker: `docker build -t campusmeet-web . && docker run -p 3000:3000 -e API_INTERNAL_URL=http://host.docker.internal:8000/api/v1 campusmeet-web`. Полный стек — `docker compose up` в CampusMeet-Server. Для Vercel задайте `NEXT_PUBLIC_API_BASE_URL` и `API_INTERNAL_URL` на адрес API на Render.
 
 ## Usage
-### Проектируемые пользовательские сценарии веб-кабинета (Лабораторные работы №5–6)
 
-> **Примечание:** Описанные ниже сценарии определяют функциональные требования к веб-интерфейсу организатора, на основе которых будут разрабатываться макеты и интерактивные страницы.
+Демо-аккаунты (пароль `campusmeet2026`): `artem@example.invalid` (участник), `maxim@example.invalid` (организатор).
 
-1. **Создание и публикация события:**
-   * Перейдите в раздел *«Мои мероприятия»* -> *«Создать событие»*.
-   * Заполните название, тип (митап/хакатон/воркшоп), укажите адрес площадки (автоматическое геокодирование через OpenStreetMap Nominatim) и установите лимит квоты мест (Hard Cap) с включением листа ожидания (Waitlist).
-   * Выберите дату: система автоматически проверит дату через Nager.Date API на совпадение с государственными праздниками Беларуси и предупредит о возможных накладках.
+| Команда | Что делает |
+|:--|:--|
+| `npm run lint` / `npm run typecheck` | ESLint (next/core-web-vitals) и TypeScript |
+| `npm test` | Vitest: форматирование, API-клиент (refresh, ошибки), валидация форм |
+| `npm run e2e` | Playwright: мобильный Chromium и Firefox (нужны API и `npm start`) |
+| `npm run validate:html` | W3C Nu Html Checker (vnu.jar, нужна Java) |
+| `npm run covers` | генерация обложек (SVG → AVIF/WebP, 3 ширины) |
+| `node scripts/lighthouse.mjs out` | Lighthouse mobile по 6 страницам |
+| `node scripts/screenshots.mjs chrome out` | скриншоты 360/768/1440 (chrome, firefox, webkit) |
+| `docker compose -f e2e/compose.webkit.yaml up --build` | WebKit (Safari) e2e и скриншоты в Docker |
 
-2. **Конструктор программы расписания (Schedule Builder):**
-   * Перейдите во вкладку *«Программа мероприятия»*.
-   * Добавляйте треки, назначайте спикеров и темы докладов. Доступна перестановка тайм-слотов методом перетаскивания (Drag-and-Drop).
+## CI
 
-3. **Модерация заявок докладчиков (CFP):**
-   * В разделе *«Заявки спикеров»* просматривайте тезисы докладов, файлы презентаций и одобряйте или отклоняйте заявки с отправкой персонализированных комментариев.
+[.github/workflows/ci.yml](.github/workflows/ci.yml): `quality` (ESLint, tsc, Vitest, npm audit, Semgrep, SonarCloud при `SONAR_TOKEN`) → `e2e` (поднимает API из CampusMeet-Server, Playwright, проверка HTML валидатором W3C) → `build` (Docker-образ). Переменная репозитория `SERVER_REF` выбирает ветку сервера для e2e (например, `lab8` до слияния).
 
-4. **Панель мониторинга стойки регистрации и экстренное оповещение:**
-   * В день мероприятия отслеживайте явку в реальном времени (график количества вошедших участников).
-   * В случае экстренного переноса аудитории или задержки тайминга отправьте срочное Push-уведомление всем гостям в 1 клик через модуль *«Экстренное оповещение»*.
+## Sub modules
+
+- [CampusMeet](https://github.com/fpmi-hci-2026/CampusMeet) — документация и отчёты.
+- [CampusMeet-Server](https://github.com/fpmi-hci-2026/CampusMeet-Server) — API и MCP.
+- [CampusMeet-Mobile](https://github.com/fpmi-hci-2026/CampusMeet-Mobile) — мобильное приложение.
 
 ## Contributing
-Разработка веб-приложения ведется в рамках курса «Проектирование человеко-машинных интерфейсов» (ФПМИ БГУ).
 
-### Участники команды:
-* Минчук Станислав
-* Иванова Виктория
-* Шварцман Дидар
+Команда: Минчук Станислав, Иванова Виктория, Шварцман Дидар. Перед PR: `npm run lint && npm run typecheck && npm test`.

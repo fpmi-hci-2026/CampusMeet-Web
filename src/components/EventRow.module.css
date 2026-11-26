@@ -1,0 +1,128 @@
+/* Phones: date column, text, small square thumbnail (keeps the list compact — more events per screen).
+   ≥36em: three columns like a printed programme with a wide artwork. */
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.75rem 1fr 4.5rem;
+  grid-template-areas: "date body cover";
+  column-gap: var(--s-3);
+  padding-block: var(--s-5);
+  border-top: 1px solid var(--line-subtle);
+}
+
+.row[data-past] {
+  opacity: 0.72;
+}
+
+.date {
+  grid-area: date;
+  display: grid;
+  align-content: start;
+}
+
+.day {
+  font-family: var(--font-display);
+  font-size: var(--step-4);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  font-variant-numeric: lining-nums;
+}
+
+.month {
+  margin-top: var(--s-2);
+  color: var(--text-tertiary);
+  font-size: var(--step--1);
+  font-weight: 500;
+}
+
+.body {
+  grid-area: body;
+  display: grid;
+  gap: var(--s-2);
+  align-content: start;
+  min-width: 0;
+}
+
+.kind {
+  display: flex;
+  gap: var(--s-3);
+  color: var(--text-secondary);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.when {
+  color: var(--text-tertiary);
+  font-weight: 500;
+}
+
+.title {
+  font-size: var(--step-2);
+}
+
+.link {
+  text-decoration: none;
+}
+
+/* whole row clickable while keeping a single focusable link */
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.link:focus-visible {
+  outline: none;
+}
+
+.row:has(.link:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: var(--radius-s);
+}
+
+.row:hover .link {
+  text-decoration: underline;
+}
+
+.venue {
+  color: var(--text-secondary);
+  font-size: var(--step--1);
+}
+
+.cover {
+  grid-area: cover;
+}
+
+.cover img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-m);
+  background: var(--surface-sunken);
+}
+
+:global(:root[data-theme="dark"]) .cover img {
+  filter: brightness(0.85);
+}
+
+@media (min-width: 36em) {
+  .row {
+    grid-template-columns: 5.5rem 1fr 200px;
+    column-gap: var(--s-5);
+  }
+
+  .cover img {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@media (min-width: 56em) {
+  .row {
+    grid-template-columns: 7rem 1fr 280px;
+    column-gap: var(--s-6);
+    padding-block: var(--s-6);
+  }
+}

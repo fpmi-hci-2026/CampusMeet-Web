@@ -1,0 +1,19 @@
+.wrap {
+  display: grid;
+  gap: var(--s-6);
+  max-width: 26rem;
+  margin-inline: auto;
+}
+
+.demo {
+  padding: var(--s-4);
+  border-radius: var(--radius-m);
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+  font-size: var(--step--1);
+}
+
+.demo ul {
+  margin: var(--s-2) 0 0;
+  padding-left: 1.1rem;
+}

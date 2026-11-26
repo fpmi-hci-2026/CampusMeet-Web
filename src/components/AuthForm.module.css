@@ -1,0 +1,9 @@
+.form {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.switch {
+  color: var(--text-secondary);
+  text-align: center;
+}

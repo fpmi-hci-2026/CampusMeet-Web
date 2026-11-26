@@ -1,0 +1,43 @@
+.meter {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.text {
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.track {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-hover);
+  overflow: hidden;
+  max-width: 14rem;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--text-primary);
+}
+
+.meter[data-state="open"] .text {
+  color: var(--accent);
+}
+
+.meter[data-state="few"] .text {
+  color: var(--warn-ink);
+}
+
+.meter[data-state="waitlist"] .text,
+.meter[data-state="full"] .text {
+  color: var(--danger);
+}
+
+.meter[data-state="closed"] .text {
+  color: var(--text-tertiary);
+}
