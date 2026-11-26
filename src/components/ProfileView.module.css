@@ -1,0 +1,80 @@
+.grid {
+  display: grid;
+  gap: var(--s-5);
+}
+
+.card {
+  display: grid;
+  gap: var(--s-4);
+  align-content: start;
+  padding: var(--s-5);
+  border: 1px solid var(--line-default);
+  border-radius: var(--radius-m);
+}
+
+.card > :global(.btn) {
+  justify-self: start;
+}
+
+.muted {
+  color: var(--text-secondary);
+  font-size: var(--step--1);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-4);
+  margin: 0;
+}
+
+.stats dt {
+  color: var(--text-secondary);
+  font-size: var(--step--1);
+}
+
+.stats dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+}
+
+.form {
+  display: grid;
+  gap: var(--s-3);
+  justify-items: start;
+}
+
+.form > div {
+  width: 100%;
+}
+
+.sessions {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sessions li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-3);
+  padding-block: var(--s-3);
+  border-top: 1px solid var(--line-subtle);
+}
+
+.sessions strong {
+  margin-right: var(--s-2);
+}
+
+@media (min-width: 48em) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+}
