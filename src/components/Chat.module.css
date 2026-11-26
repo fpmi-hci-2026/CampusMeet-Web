@@ -1,0 +1,104 @@
+.chat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border: 1px solid var(--line-default);
+  border-radius: var(--radius-m);
+}
+
+.log {
+  display: grid;
+  gap: var(--s-4);
+  align-content: start;
+  min-height: 18rem;
+  max-height: 60vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  overscroll-behavior: contain;
+}
+
+.message {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: start;
+  max-width: 92%;
+}
+
+.message[data-role="user"] {
+  justify-self: end;
+  justify-items: end;
+}
+
+.bubble {
+  padding: var(--s-3) var(--s-4);
+  border-radius: 14px 14px 14px 4px;
+  background: var(--surface-sunken);
+  white-space: pre-line;
+}
+
+.message[data-role="user"] .bubble {
+  border-radius: 14px 14px 4px 14px;
+  background: var(--surface-inverse);
+  color: var(--text-inverse);
+}
+
+.cards {
+  display: grid;
+  gap: var(--s-2);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  padding: var(--s-3);
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius-s);
+}
+
+.card a {
+  font-weight: 600;
+}
+
+.card span {
+  color: var(--text-secondary);
+  font-size: var(--step--1);
+}
+
+.tool {
+  color: var(--text-tertiary);
+  font-size: 0.75rem;
+}
+
+.suggestions {
+  display: flex;
+  gap: var(--s-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.suggestion {
+  flex: none;
+  min-height: var(--tap);
+  padding: 0 var(--s-3);
+  border: 1px solid var(--line-default);
+  border-radius: var(--radius-pill);
+  background: none;
+  font-size: var(--step--1);
+  cursor: pointer;
+}
+
+.suggestion:hover:not(:disabled) {
+  background: var(--surface-sunken);
+}
+
+.form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--s-2);
+}

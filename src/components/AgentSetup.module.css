@@ -1,0 +1,92 @@
+.setup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+}
+
+.text,
+.note {
+  color: var(--text-secondary);
+}
+
+.note {
+  font-size: var(--step--1);
+}
+
+.steps {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.tabs {
+  display: flex;
+  gap: var(--s-1);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.tab {
+  flex: none;
+  min-height: var(--tap);
+  padding: 0 var(--s-3);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  color: var(--text-secondary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+  color: var(--text-primary);
+  border-bottom-color: var(--line-strong);
+}
+
+.code {
+  margin: 0;
+  border-radius: var(--radius-m);
+  background: #0d0d0d;
+  color: #f4f4f4;
+  overflow: hidden;
+}
+
+.code figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--s-1) var(--s-2) var(--s-1) var(--s-4);
+  border-bottom: 1px solid #2f2f2f;
+  color: #b4b4b4;
+  font-size: var(--step--1);
+}
+
+.code figcaption button {
+  color: #f4f4f4;
+}
+
+.code figcaption button:hover {
+  background: #262626;
+}
+
+.code pre {
+  margin: 0;
+  padding: var(--s-4);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.code pre:focus-visible {
+  outline: 2px solid #f4f4f4;
+  outline-offset: -4px;
+}
+
+.setup code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  overflow-wrap: anywhere;
+}
