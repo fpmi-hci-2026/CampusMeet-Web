@@ -1,0 +1,53 @@
+# Полный прогон автотестов в контейнерах: API + Web + Playwright (Chromium, Firefox, WebKit).
+#   npm run e2e:docker                       — весь набор, код выхода = код выхода тестов
+#   npm run e2e:visual:update                — переснять эталоны визуальной регрессии (Linux)
+#   docker compose -f e2e/docker/compose.yaml run --rm tests npx playwright test --project=firefox
+# Отчёты появляются в playwright-report/, reports/junit.xml и allure-results/ на хосте.
+# CampusMeet-Server должен лежать рядом с CampusMeet-Web (как в README).
+name: campusmeet-e2e
+services:
+  api:
+    build: ../../../CampusMeet-Server
+    environment:
+      CAMPUSMEET_DB: /tmp/e2e.db
+      CAMPUSMEET_JWT_SECRET: docker-e2e-secret-0123456789abcdef
+      CAMPUSMEET_CORS_ORIGINS: "*"
+      # Сессии storageState живут весь прогон (см. раздел flaky-тестов в отчёте).
+      CAMPUSMEET_ACCESS_TTL_MIN: "60"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health',timeout=2)"]
+      interval: 3s
+      retries: 30
+  web:
+    build:
+      context: ../..
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://api:8000/api/v1
+    environment:
+      API_INTERNAL_URL: http://api:8000/api/v1
+      NEXT_PUBLIC_SITE_URL: http://web:3000
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/login"]
+      interval: 3s
+      retries: 40
+  tests:
+    image: mcr.microsoft.com/playwright:v1.65.1-noble
+    working_dir: /work
+    ipc: host
+    init: true
+    environment:
+      CI: "1"
+      TEST_PROFILE: docker
+    volumes:
+      - ../..:/work
+      # node_modules хоста (macOS/Windows) не подходят для Linux — ставим свои в отдельный том.
+      - e2e-node-modules:/work/node_modules
+    command: ["sh", "-c", "npm ci --no-audit --no-fund --loglevel=error && npx playwright test"]
+    depends_on:
+      web:
+        condition: service_healthy
+volumes:
+  e2e-node-modules:

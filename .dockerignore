@@ -11,3 +11,8 @@ tests
 Dockerfile
 .dockerignore
 .vercel
+allure-results
+allure-report
+reports
+coverage
+docs
