@@ -1,5 +1,6 @@
 import { env } from "../../config/env";
 import { eventPayload, uid } from "../../data/factories";
+import { eventFormPairs } from "../../data/pairwise";
 import { eventPageSchema, eventSchema, problemSchema, schemaErrors } from "../../data/schemas";
 import { expect, test } from "../../fixtures/test";
 import type { ApiEvent } from "../../fixtures/api-client";
@@ -145,6 +146,17 @@ test.describe("API: мероприятия", { tag: "@api" }, () => {
     const conflict = await api.delete(`/events/${draft.id}`, token);
     expect(conflict.status()).toBe(409);
     expect((await conflict.json()).code).toBe("HAS_TICKETS");
+  });
+
+  test("API-27 попарное покрытие формы мероприятия: 28 комбинаций полей вместо 1000", async ({ api, organizerSession, createEvent }) => {
+    for (const [index, row] of eventFormPairs.entries()) {
+      await test.step(`${index + 1}. ${row.event_type} / ${row.status} / ${row.venue_id} / waitlist=${row.waitlist_enabled} / ${row.cover}`, async () => {
+        const created = await createEvent(row);
+        const saved = await api.event(created.id, organizerSession.access_token);
+        expect(saved).toMatchObject(row);
+        expect(schemaErrors(eventSchema, saved)).toEqual([]);
+      });
+    }
   });
 
   test("API-18 [BUG-01] поиск: символы % и _ ищутся буквально, а не как шаблон LIKE", { tag: "@bug" }, async ({ api, createEvent }) => {
