@@ -49,10 +49,22 @@ export class CataloguePage extends BasePage {
     return this.events.filter({ has: this.page.getByRole("heading", { level: 3, name: title }) });
   }
 
+  /**
+   * Ввести запрос и дождаться его в URL. Если текст введён до гидратации React (замечено в WebKit,
+   * flaky TC-20), React сбрасывает управляемое поле и Enter уходит с пустым запросом — тогда ввод повторяется.
+   */
   async search(text: string): Promise<this> {
     await this.step(`Поиск «${text}»`, async () => {
-      await this.searchBox.fill(text);
-      await this.searchBox.press("Enter");
+      for (let attempt = 1; ; attempt++) {
+        await this.searchBox.fill(text);
+        await this.searchBox.press("Enter");
+        try {
+          await this.page.waitForURL((url) => url.searchParams.get("q") === text, { timeout: 5_000 });
+          return;
+        } catch (error) {
+          if (attempt === 2) throw error;
+        }
+      }
     });
     return this;
   }

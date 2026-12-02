@@ -4,6 +4,7 @@
 #   docker compose -f e2e/docker/compose.yaml run --rm tests npx playwright test --project=firefox
 # Отчёты появляются в playwright-report/, reports/junit.xml и allure-results/ на хосте.
 # CampusMeet-Server должен лежать рядом с CampusMeet-Web (как в README).
+# Порты 8000 и 3000 публикуются на хост — остановите локальные uvicorn и next start перед запуском.
 name: campusmeet-e2e
 services:
   api:
@@ -46,6 +47,9 @@ services:
     environment:
       CI: "1"
       TEST_PROFILE: docker
+      # Явно, чтобы локальный e2e/.env (смонтирован вместе с репозиторием) не сузил матрицу.
+      FIREFOX: "1"
+      WEBKIT: "1"
     volumes:
       - ../..:/work
       # node_modules хоста (macOS/Windows) не подходят для Linux — ставим свои в отдельный том.
