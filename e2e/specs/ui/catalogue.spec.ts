@@ -98,6 +98,20 @@ test.describe("Афиша", { tag: "@catalogue" }, () => {
     await expect(catalogue.pageIndicator).toHaveText("Страница 1 из 2");
   });
 
+  test("TC-52 поиск при вводе без Enter: запрос уходит после паузы 350 мс, уточнение не теряется", async ({ catalogue, page }) => {
+    await page.clock.install();
+    await catalogue.open();
+
+    await catalogue.searchBox.fill("Data");
+    await page.clock.runFor(400);
+    await expect(page).toHaveURL(/\?q=Data$/);
+
+    await catalogue.searchBox.fill("Data Science");
+    await page.clock.runFor(400);
+    await expect(page).toHaveURL(/\?q=Data\+Science$/);
+    await expect(catalogue.eventTitles).toHaveText(["Data Science Meetup: LLM на табличных данных"]);
+  });
+
   test("TC-26 карточка ведёт на страницу мероприятия", { tag: "@mobile" }, async ({ catalogue }) => {
     await catalogue.open("?q=карьеры");
     const event = await catalogue.openEvent("День карьеры ФПМИ 2027");

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ApiError, createClient, newKey, type TokenStore } from "@/lib/api";
+import { createClient, newKey, type TokenStore } from "@/lib/api";
 
 const tokens = (access: string | null = "a-1"): TokenStore => ({
   getAccess: () => access,
