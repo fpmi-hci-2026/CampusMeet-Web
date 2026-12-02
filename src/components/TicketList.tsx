@@ -20,7 +20,12 @@ export function TicketList() {
   const [notice, setNotice] = useState<string | null>(null);
   const [now] = useState(() => Date.now());
 
-  if (isLoading) return <div className="skeleton" style={{ height: "16rem" }} aria-hidden="true" />;
+  if (isLoading)
+    return (
+      <div className="skeleton" style={{ height: "16rem" }} role="status" aria-label="Загружаем билеты">
+        <span className="visually-hidden">Загружаем билеты…</span>
+      </div>
+    );
   if (error) return <p className="alert alert--error" role="alert">Не удалось загрузить билеты: {error.message}</p>;
 
   const items = data?.items ?? [];
