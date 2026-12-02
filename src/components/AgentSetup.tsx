@@ -85,9 +85,10 @@ export function AgentSetup() {
       <figure className={styles.code}>
         <figcaption>
           <span>{config.file}</span>
-          <button type="button" className="btn btn--ghost" onClick={copy} aria-label="Скопировать конфигурацию">
+          <button type="button" className="btn btn--ghost" onClick={copy}>
             {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
             <span aria-live="polite">{copied ? "Скопировано" : "Копировать"}</span>
+            <span className="visually-hidden"> конфигурацию</span>
           </button>
         </figcaption>
         <pre tabIndex={0}>
