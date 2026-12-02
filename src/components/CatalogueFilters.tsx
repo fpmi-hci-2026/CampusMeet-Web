@@ -27,10 +27,24 @@ export function CatalogueFilters({ total }: { total: number }) {
   // Optimistic copy of the URL state: controls react instantly while the server renders the new list.
   const [params, setOptimisticParams] = useOptimistic<URLSearchParams, URLSearchParams>(new URLSearchParams(searchParams.toString()), (_current, next) => next);
   const [query, setQuery] = useState(params.get("q") ?? "");
+  // Последний запрос, который поле отправило в URL. Если q в адресе изменился «снаружи»
+  // (ссылка «Сбросить фильтры», «Назад» в браузере), поле подстраивается под адрес (BUG-08).
+  const urlQuery = searchParams.get("q") ?? "";
+  const [appliedQuery, setAppliedQuery] = useState(urlQuery);
+  const [externalChanges, setExternalChanges] = useState(0);
   const [pending, startTransition] = useTransition();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
+  if (urlQuery !== appliedQuery) {
+    setAppliedQuery(urlQuery);
+    setQuery(urlQuery);
+    setExternalChanges((n) => n + 1);
+  }
+
   const apply = (patch: Record<string, string | null>) => {
+    // Любое применение фильтров отменяет отложенный поиск: иначе таймер позже вернёт старый запрос (BUG-08).
+    clearTimeout(timer.current);
+    if ("q" in patch) setAppliedQuery(patch.q ?? "");
     const next = new URLSearchParams(params.toString());
     Object.entries(patch).forEach(([key, value]) => (value ? next.set(key, value) : next.delete(key)));
     next.delete("page");
@@ -41,6 +55,8 @@ export function CatalogueFilters({ total }: { total: number }) {
   };
 
   useEffect(() => () => clearTimeout(timer.current), []);
+  // Смена адреса снаружи отменяет ожидающий поиск (свои изменения URL сюда не попадают).
+  useEffect(() => clearTimeout(timer.current), [externalChanges]);
 
   const type = params.get("type") ?? "";
   return (
