@@ -19,6 +19,18 @@ interface Row {
 
 const toRow = (item: ScheduleItem): Row => ({ key: item.id, id: item.id, title: item.title, room: item.room, start: toLocalInput(item.start_time), end: toLocalInput(item.end_time) });
 
+const HOUR = 60 * 60 * 1000;
+
+/**
+ * Время нового пункта: начало мероприятия и +1 час, но не позже его окончания.
+ * Раньше начало и конец совпадали, и сервер отклонял программу (BUG-05).
+ */
+export function newSessionTimes(event: Pick<CampusEvent, "start_time" | "end_time">) {
+  const start = new Date(event.start_time).getTime();
+  const end = Math.min(start + HOUR, new Date(event.end_time).getTime());
+  return { start: toLocalInput(event.start_time), end: toLocalInput(new Date(end).toISOString()) };
+}
+
 export function ScheduleEditor({ event }: { event: CampusEvent }) {
   const { data, mutate } = useSWR<ScheduleItem[]>(`/events/${event.id}/schedule`);
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -76,7 +88,7 @@ export function ScheduleEditor({ event }: { event: CampusEvent }) {
           type="button"
           className="btn btn--secondary"
           onClick={() =>
-            setRows([...current, { key: newKey(), title: "", room: "", start: toLocalInput(event.start_time), end: toLocalInput(event.start_time) }])
+            setRows([...current, { key: newKey(), title: "", room: "", ...newSessionTimes(event) }])
           }
         >
           <Plus size={18} aria-hidden="true" /> Добавить пункт
