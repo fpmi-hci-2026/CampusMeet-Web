@@ -130,6 +130,23 @@ test.describe("API: мероприятия", { tag: "@api" }, () => {
     expect((await conflict.json()).code).toBe("NOT_A_DRAFT");
   });
 
+  test("API-26 [BUG-10] DELETE черновика: вместе с программой — 204, с билетами — 409 HAS_TICKETS", { tag: "@bug" }, async ({ api, organizerSession, freshUser, createEvent }) => {
+    const token = organizerSession.access_token;
+    const withProgramme = await createEvent({ status: "draft" });
+    const item = { title: "Открытие", room: "512", start_time: withProgramme.start_time, end_time: withProgramme.end_time };
+    expect((await api.put(`/events/${withProgramme.id}/schedule`, { items: [item] }, token)).status()).toBe(200);
+
+    expect((await api.delete(`/events/${withProgramme.id}`, token)).status()).toBe(204);
+    expect((await api.get(`/events/${withProgramme.id}/schedule`)).status()).toBe(404);
+
+    const withTickets = await createEvent({ status: "registration_open" });
+    await api.registerFor(freshUser.session.access_token, withTickets.id);
+    const draft = await api.updateEvent(token, withTickets.id, eventPayload({ title: withTickets.title, slug: withTickets.slug, status: "draft" }), withTickets.version);
+    const conflict = await api.delete(`/events/${draft.id}`, token);
+    expect(conflict.status()).toBe(409);
+    expect((await conflict.json()).code).toBe("HAS_TICKETS");
+  });
+
   test("API-18 [BUG-01] поиск: символы % и _ ищутся буквально, а не как шаблон LIKE", { tag: "@bug" }, async ({ api, createEvent }) => {
     const word = uid("Скидка");
     await createEvent({ title: `Распродажа ${word} 100% честно` });

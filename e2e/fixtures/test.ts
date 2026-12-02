@@ -86,9 +86,12 @@ export const test = base.extend<Fixtures>({
       created.push({ id: event.id, payload });
       return event;
     });
-    // Очистка данных: удаляем всё, что тест создал, даже если он упал.
+    // Очистка данных: удаляем всё, что тест создал, даже если он упал. Сбой очистки не роняет тест,
+    // но попадает в отчёт аннотацией (раньше он глотался молча и скрывал BUG-10).
     for (const { id, payload } of created.reverse()) {
-      await api.removeEvent(organizerSession.access_token, id, payload).catch(() => undefined);
+      await api.removeEvent(organizerSession.access_token, id, payload).catch((error: Error) => {
+        base.info().annotations.push({ type: "cleanup-warning", description: error.message });
+      });
     }
   },
 

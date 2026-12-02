@@ -1,4 +1,4 @@
-import { expect, type APIRequestContext, type APIResponse } from "@playwright/test";
+import type { APIRequestContext, APIResponse } from "@playwright/test";
 import { env } from "../config/env";
 import type { EventPayload } from "../data/factories";
 
@@ -114,14 +114,26 @@ export class ApiClient {
     return ApiClient.ok<ApiEvent>(await this.put(`/events/${id}`, payload, token, { "If-Match": `"${version}"` }), 200);
   }
 
-  /** Очистка: опубликованное мероприятие сначала возвращается в черновик (удалять можно только черновики). */
-  async removeEvent(token: string, id: string, payload: EventPayload) {
+  /**
+   * Очистка после теста. Удалять можно только черновик, поэтому опубликованное мероприятие сначала
+   * возвращается в черновик. Если на него уже записывались (409 HAS_TICKETS), оно отменяется —
+   * так поступил бы организатор, и в афише оно больше не предлагает запись.
+   * Возвращает, что сделано: "deleted" | "cancelled" | "missing".
+   */
+  async removeEvent(token: string, id: string, payload: EventPayload): Promise<"deleted" | "cancelled" | "missing"> {
     const current = await this.get(`/events/${id}`, token);
-    if (current.status() === 404) return;
-    const event = (await current.json()) as ApiEvent;
-    if (event.status !== "draft") await this.updateEvent(token, id, { ...payload, title: event.title, slug: event.slug, status: "draft" }, event.version);
+    if (current.status() === 404) return "missing";
+    let event = (await current.json()) as ApiEvent;
+    const same = { ...payload, title: event.title, slug: event.slug, start_time: event.start_time, end_time: event.end_time, capacity_limit: event.capacity_limit };
+    if (event.status !== "draft") event = await this.updateEvent(token, id, { ...same, status: "draft" }, event.version);
     const response = await this.delete(`/events/${id}`, token);
-    expect([204, 404]).toContain(response.status());
+    if (response.status() === 204 || response.status() === 404) return "deleted";
+    const problem = await response.json();
+    if (response.status() === 409 && problem.code === "HAS_TICKETS") {
+      await this.updateEvent(token, id, { ...same, status: "cancelled" }, event.version);
+      return "cancelled";
+    }
+    throw new Error(`Очистка мероприятия ${id}: DELETE → ${response.status()} ${JSON.stringify(problem)}`);
   }
 
   async registerFor(token: string, eventId: string): Promise<ApiTicket> {
