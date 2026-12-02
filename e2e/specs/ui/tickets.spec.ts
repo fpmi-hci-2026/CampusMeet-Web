@@ -1,5 +1,5 @@
 import { newUser } from "../../data/factories";
-import { expect, test, useSession } from "../../fixtures/test";
+import { expect, test, applySession } from "../../fixtures/test";
 import { EventPage } from "../../pages";
 
 /**
@@ -50,7 +50,7 @@ test.describe("Запись и билеты", { tag: "@tickets" }, () => {
     await api.registerFor(freshUser.session.access_token, event.id);
 
     await api.cancelTicket(holderSession.access_token, held.id); // место освобождается
-    await useSession(context, freshUser.session);
+    await applySession(context, freshUser.session);
     const eventPage = await new EventPage(page, event.id).open();
 
     await expect(eventPage.registeredStatus).toBeVisible();

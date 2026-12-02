@@ -25,7 +25,7 @@ export const STORAGE = {
 };
 
 /** Положить сессию в localStorage до загрузки страниц (так же, как это делает AuthProvider). */
-export async function useSession(context: BrowserContext, session: Session) {
+export async function applySession(context: BrowserContext, session: Session) {
   await context.addInitScript((s) => {
     window.localStorage.setItem("cm.access", s.access_token);
     window.localStorage.setItem("cm.refresh", s.refresh_token);
@@ -74,7 +74,7 @@ export const test = base.extend<Fixtures>({
   },
 
   signedInUser: async ({ context, freshUser }, use) => {
-    await useSession(context, freshUser.session);
+    await applySession(context, freshUser.session);
     await use(freshUser);
   },
 
