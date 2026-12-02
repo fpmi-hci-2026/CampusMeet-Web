@@ -27,6 +27,7 @@ test.describe("Афиша", { tag: "@catalogue" }, () => {
     await expect(catalogue.resultCount).toHaveText("Найдено: 0");
     await catalogue.resetAllFilters();
     await expect(page).toHaveURL(/\/$/);
+    await expect(catalogue.searchBox).toHaveValue("");
     await expect(catalogue.events.first()).toBeVisible();
   });
 

@@ -15,6 +15,22 @@ test.describe("Регрессия дефектов ЛР9", { tag: "@regression" 
     await expect(catalogue.resultCount).toHaveText("Найдено: 0");
   });
 
+  test("BUG-08 «Сбросить фильтры» сразу после поиска не возвращает старый запрос", { tag: "@bug" }, async ({ catalogue, page }) => {
+    // Управляемые часы вместо sleep: отложенный поиск (350 мс) срабатывает только по runFor().
+    await page.clock.install();
+    await catalogue.open();
+    await catalogue.search("нет-такого-мероприятия");
+    await expect(catalogue.emptyState).toBeVisible();
+
+    await catalogue.resetAllFilters();
+    await expect(page).toHaveURL(`${env.baseURL}/`);
+    await page.clock.runFor(1_000);
+
+    await expect(page).toHaveURL(`${env.baseURL}/`);
+    await expect(catalogue.searchBox).toHaveValue("");
+    await expect(catalogue.events.first()).toBeVisible();
+  });
+
   test("BUG-02 параметр next не уводит на внешний сайт после входа (open redirect)", { tag: "@bug" }, async ({ loginPage, freshUser, page }) => {
     // Внешний адрес перехватывается, чтобы тест не ходил в интернет даже при наличии дефекта.
     await page.route((url) => url.hostname === "example.org", (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<h1>external</h1>" }));
