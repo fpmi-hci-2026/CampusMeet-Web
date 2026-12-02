@@ -4,7 +4,7 @@ import { expect, test } from "../../fixtures/test";
 import { ProfilePage, RegisterPage, TicketsPage } from "../../pages";
 
 /**
- * US-01 «Вход и регистрация» (ЛР3), тест-кейсы TC-01…TC-07.
+ * Аутентификация и сессии (SRS-AUTH, ЛР8 §3.3) — предусловие US-01; тест-кейсы TC-01…TC-08.
  * Сессии здесь всегда собственные (UI-вход или freshUser): выход из общей storageState-сессии
  * отозвал бы её для остальных тестов.
  */
