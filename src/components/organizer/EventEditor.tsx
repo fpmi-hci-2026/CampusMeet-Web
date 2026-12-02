@@ -17,6 +17,25 @@ const EDITABLE_STATUSES = ["draft", "registration_open", "registration_closed", 
 
 type Errors = Record<string, string>;
 
+/** Поля, у которых есть своё место для сообщения об ошибке. Остальные ошибки сервера показываются над формой. */
+const INLINE_FIELDS = new Set(["title", "slug", "start_time", "end_time", "capacity_limit", "tags"]);
+const MAX_TAGS = 10;
+
+/**
+ * Ошибки сервера по полям → состояние формы. Раньше ошибки полей без своего места (tags, venue_id, cover…)
+ * терялись, и форма молча не сохранялась (BUG-03).
+ */
+export function placeServerErrors(errors: Errors): Errors {
+  const placed: Errors = {};
+  const orphans: string[] = [];
+  for (const [field, message] of Object.entries(errors)) {
+    if (INLINE_FIELDS.has(field)) placed[field] = field === "tags" ? `Не больше ${MAX_TAGS} тем` : message;
+    else orphans.push(message);
+  }
+  if (orphans.length) placed.form = `Проверьте данные: ${orphans.join("; ")}`;
+  return placed;
+}
+
 export function EventEditor({ initial, onSaved }: { initial?: CampusEvent; onSaved?: (event: CampusEvent) => void }) {
   const router = useRouter();
   const { data: venues } = useSWR<Venue[]>("/venues");
@@ -52,6 +71,7 @@ export function EventEditor({ initial, onSaved }: { initial?: CampusEvent; onSav
     if (!payload.end_time) local.end_time = "Укажите окончание";
     else if (payload.start_time && payload.end_time <= payload.start_time) local.end_time = "Окончание должно быть позже начала";
     if (!Number.isInteger(payload.capacity_limit) || payload.capacity_limit < 1) local.capacity_limit = "Целое число больше нуля";
+    if (payload.tags.length > MAX_TAGS) local.tags = `Не больше ${MAX_TAGS} тем`;
     setErrors(local);
     if (Object.keys(local).length) return;
 
@@ -68,7 +88,7 @@ export function EventEditor({ initial, onSaved }: { initial?: CampusEvent; onSav
       }
     } catch (error) {
       if (error instanceof ApiError) {
-        if (error.errors) setErrors(error.errors);
+        if (error.errors) setErrors(placeServerErrors(error.errors));
         else if (error.code === "VERSION_CONFLICT") setErrors({ form: "Мероприятие изменили в другой вкладке. Обновите страницу и повторите правку." });
         else if (error.code === "INVALID_INTERVAL") setErrors({ end_time: error.message });
         else if (error.code === "CAPACITY_CONFLICT") setErrors({ capacity_limit: error.message });
@@ -159,8 +179,8 @@ export function EventEditor({ initial, onSaved }: { initial?: CampusEvent; onSav
       <div className={styles.pair}>
         <div className="field">
           <label htmlFor="tags">Темы</label>
-          <input id="tags" name="tags" className="input" defaultValue={initial?.tags.join(", ")} placeholder="ai, web, design" />
-          <small>Через запятую, до 10 тем</small>
+          <input id="tags" name="tags" className="input" defaultValue={initial?.tags.join(", ")} placeholder="ai, web, design" {...invalid("tags")} />
+          {err("tags") ?? <small>Через запятую, до {MAX_TAGS} тем</small>}
         </div>
         <div className="field">
           <label htmlFor="cover">Обложка</label>
