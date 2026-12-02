@@ -58,6 +58,8 @@ export default defineConfig({
   workers: env.workers,
   reporter: [
     [process.env.CI ? "github" : "list"],
+    // blob — для объединения отчётов параллельных заданий матрицы CI (npx playwright merge-reports).
+    ...(process.env.CI ? [["blob", { outputDir: "blob-report" }] as const] : []),
     ["html", { open: "never", outputFolder: "playwright-report" }],
     ["junit", { outputFile: "reports/junit.xml" }],
     [

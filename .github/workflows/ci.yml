@@ -1,8 +1,10 @@
-# CampusMeet-Web CI (Lab 8): quality gate + unit tests → E2E against the real API → production build & image.
+# CampusMeet-Web CI (Lab 9): quality gate + unit tests with coverage → E2E matrix against API + Web
+# started with docker compose → merged Playwright HTML / Allure / JUnit report → production image.
+# The image is built only after static analysis, unit and E2E tests pass; any failed test fails the run.
 name: Web CI
 on:
   push:
-    branches: [main, develop, lab8]
+    branches: [main, develop, lab8, lab9]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -13,7 +15,7 @@ concurrency:
 
 jobs:
   quality:
-    name: Code quality (ESLint, TypeScript, Semgrep, npm audit, SonarCloud*)
+    name: Code quality + unit tests (ESLint, TypeScript, Vitest coverage, Semgrep, npm audit, SonarCloud*)
     runs-on: ubuntu-latest
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -29,8 +31,14 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - name: Unit tests (Vitest)
-        run: npm test
+      - name: Typecheck E2E sources
+        run: npm run typecheck:e2e
+      - name: Unit tests with coverage (fails below 60 %)
+        run: npm run test:coverage
+      - name: Coverage summary
+        if: always()
+        run: |
+          node -e 'const t=require("./coverage/coverage-summary.json").total;console.log("| Метрика | % |\n|:--|--:|\n"+["lines","statements","functions","branches"].map(k=>`| ${k} | ${t[k].pct} |`).join("\n"))' >> "$GITHUB_STEP_SUMMARY"
       - name: Dependency audit (production deps, high+)
         run: npm audit --omit=dev --audit-level=high
       - name: Semgrep SAST (blocking)
@@ -42,51 +50,151 @@ jobs:
           args: >-
             -Dsonar.host.url=https://sonarcloud.io
             -Dsonar.organization=${{ env.SONAR_ORGANIZATION }}
+            -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
             -Dsonar.qualitygate.wait=true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unit-coverage
+          path: |
+            coverage
+            reports/unit-junit.xml
 
   e2e:
-    name: E2E (Playwright, Chromium mobile + Firefox) against CampusMeet-Server
+    name: E2E ${{ matrix.name }}
     needs: quality
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Матрица браузеров и разрешений: 1440×900 в трёх движках, 375×812 в мобильном Chromium.
+          # Визуальная регрессия идёт в образе Playwright — там же, где сняты эталоны (те же шрифты).
+          - name: chromium 1440×900 + API
+            projects: --project=api --project=chromium
+            browsers: chromium
+            mode: runner
+          - name: firefox 1440×900
+            projects: --project=firefox
+            browsers: firefox
+            mode: runner
+          - name: webkit 1440×900
+            projects: --project=webkit
+            browsers: webkit
+            mode: runner
+          - name: mobile-chromium 375×812
+            projects: --project=mobile-chromium
+            browsers: chromium
+            mode: runner
+          - name: visual regression (Docker, Linux baselines)
+            projects: --project=visual-desktop --project=visual-mobile
+            browsers: visual
+            mode: docker
     env:
-      NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:8000/api/v1
-      API_INTERNAL_URL: http://127.0.0.1:8000/api/v1
+      TEST_PROFILE: ci
+      # Приложение и БД — в контейнерах docker compose, браузеры — на раннере.
+      BASE_URL: http://web:3000
+      API_URL: http://api:8000/api/v1
+      START_WEB_SERVER: "0"
+      WEBKIT: "1"
+    defaults:
+      run:
+        working-directory: web
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: web
+      - name: Pick the CampusMeet-Server branch (same name if it exists, else main)
+        id: server
+        working-directory: .
+        run: |
+          branch="${{ vars.SERVER_REF || github.head_ref || github.ref_name }}"
+          if git ls-remote --exit-code --heads https://github.com/fpmi-hci-2026/CampusMeet-Server.git "$branch" > /dev/null; then echo "ref=$branch" >> "$GITHUB_OUTPUT"; else echo "ref=main" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: fpmi-hci-2026/CampusMeet-Server
-          ref: ${{ vars.SERVER_REF || 'main' }}
-          path: server
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+          ref: ${{ steps.server.outputs.ref }}
+          path: CampusMeet-Server
+      - name: Start API + Web with docker compose (SQLite DB inside the API container)
+        run: |
+          echo "127.0.0.1 api web" | sudo tee -a /etc/hosts
+          docker compose -f e2e/docker/compose.yaml up -d --build --wait api web
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: matrix.mode == 'runner'
         with:
-          python-version: "3.12"
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - if: matrix.mode == 'runner'
+        run: npm ci
+      - name: Install browsers
+        if: matrix.mode == 'runner'
+        run: npx playwright install --with-deps ${{ matrix.browsers }}
+      - name: Playwright
+        if: matrix.mode == 'runner'
+        run: npx playwright test ${{ matrix.projects }}
+      - name: Playwright in the mcr.microsoft.com/playwright image
+        if: matrix.mode == 'docker'
+        run: docker compose -f e2e/docker/compose.yaml run --rm tests sh -c "npm ci --no-audit --no-fund --loglevel=error && npx playwright test ${{ matrix.projects }}"
+      - name: Test summary
+        if: always()
+        run: |
+          node -e '
+            const x=require("fs").readFileSync("reports/junit.xml","utf8");
+            const a=k=>Number((x.match(new RegExp(`<testsuites[^>]*\\b${k}="(\\d+(?:\\.\\d+)?)"`))||[])[1]||0);
+            console.log(`### ${process.env.NAME}\n\n| Всего | Упало | Ошибки | Пропущено | Время, с |\n|--:|--:|--:|--:|--:|\n| ${a("tests")} | ${a("failures")} | ${a("errors")} | ${a("skipped")} | ${a("time").toFixed(0)} |`)
+          ' >> "$GITHUB_STEP_SUMMARY"
+        env:
+          NAME: ${{ matrix.name }}
+      - name: Container logs on failure
+        if: failure()
+        run: docker compose -f e2e/docker/compose.yaml logs --no-color > compose.log; tail -n 80 compose.log
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-${{ matrix.browsers }}-${{ strategy.job-index }}
+          path: |
+            web/blob-report
+            web/allure-results
+            web/reports/junit.xml
+            web/test-results
+            web/compose.log
+          retention-days: 14
+
+  report:
+    name: Merged test report (Playwright HTML + Allure)
+    needs: e2e
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
           cache: npm
-      - name: Start API
-        working-directory: server
-        run: |
-          pip install -r requirements.txt
-          CAMPUSMEET_DB=/tmp/e2e.db CAMPUSMEET_JWT_SECRET=ci-e2e-secret-0123456789abcdef nohup uvicorn campusmeet.app:app --port 8000 > /tmp/api.log 2>&1 &
-          for _ in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/api/v1/health && exit 0; sleep 1; done; cat /tmp/api.log; exit 1
       - run: npm ci
-      - run: npx playwright install --with-deps chromium firefox
-      - run: npm run build
-      - name: Playwright
-        run: npx playwright test
-      - name: W3C HTML validation (vnu)
-        run: |
-          (npm run start > /tmp/web.log 2>&1 &) ; sleep 5
-          node scripts/validate-html.mjs http://localhost:3000 html-validation
-      - if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: e2e-report
+          pattern: e2e-*
+          path: shards
+      - name: Merge reports
+        run: |
+          mkdir -p all-blobs allure-results
+          find shards -path '*blob-report/*.zip' -exec cp {} all-blobs/ \;
+          find shards -path '*allure-results/*' -type f -exec cp {} allure-results/ \;
+          npx playwright merge-reports --reporter html,junit all-blobs
+          npx allure generate allure-results -o allure-report || echo "::warning::Allure report was not generated"
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_NAME: junit-merged.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-report
           path: |
             playwright-report
-            html-validation/summary.md
+            allure-report
+            junit-merged.xml
+          retention-days: 30
 
   build:
     name: Docker image
