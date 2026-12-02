@@ -65,4 +65,18 @@ test.describe("Доступность WCAG 2.1 AA (axe-core)", { tag: "@a11y" },
       expect(await audit(page, "event-form")).toEqual([]);
     });
   });
+
+  test.describe("телефон 375×812", () => {
+    test.use({ viewport: { width: 375, height: 812 }, hasTouch: true });
+
+    test("A11Y-07 афиша и билеты в мобильной раскладке (нижняя панель, иконки без подписей)", async ({ signedInUser, catalogue, ticketsPage, page }) => {
+      await catalogue.open();
+      await expect(catalogue.bottomNav.root).toBeVisible();
+      expect(await audit(page, "catalogue-mobile")).toEqual([]);
+
+      await ticketsPage.open();
+      await expect(ticketsPage.header.profileLink).toHaveAccessibleName(new RegExp(signedInUser.fullName.split(" ")[0]));
+      expect(await audit(page, "tickets-mobile")).toEqual([]);
+    });
+  });
 });

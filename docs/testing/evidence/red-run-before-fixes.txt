@@ -35,3 +35,9 @@
     Expected: 0
     Received: 9
   1 failed
+
+# BUG-07 (A11Y-07, chromium, 2026-12-02 03:24): имя ссылки профиля на 375 px
+    Error: expect(locator).toHaveAccessibleName(expected) failed
+    Expected pattern: /Тест/
+    Received string:  "— профиль"
+  1 failed
