@@ -4,7 +4,7 @@ import Ajv, { type JSONSchemaType, type ValidateFunction } from "ajv";
  * JSON-схемы ответов API (подмножество OpenAPI `api/openapi.lab8.json` сервера):
  * проверяются обязательные поля и типы, лишние поля допускаются (обратная совместимость).
  */
-const ajv = new Ajv({ allErrors: true, strict: false });
+const ajv = new Ajv({ strict: false });
 
 const iso = { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}" } as const;
 

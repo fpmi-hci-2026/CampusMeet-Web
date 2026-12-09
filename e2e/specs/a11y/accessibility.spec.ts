@@ -86,7 +86,9 @@ test.describe("Доступность WCAG 2.1 AA (axe-core)", { tag: "@a11y" },
       expect(await audit(page, "catalogue-mobile")).toEqual([]);
 
       await ticketsPage.open();
-      await expect(ticketsPage.header.profileLink).toHaveAccessibleName(new RegExp(signedInUser.fullName.split(" ")[0]));
+      // Имя пользователя входит в доступное имя ссылки профиля (BUG-07); getByRole сравнивает подстроку без RegExp.
+      const firstName = signedInUser.fullName.split(" ")[0];
+      await expect(ticketsPage.header.profileLink.and(page.getByRole("link", { name: firstName }))).toBeVisible();
       expect(await audit(page, "tickets-mobile")).toEqual([]);
     });
   });
