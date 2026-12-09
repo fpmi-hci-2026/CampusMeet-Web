@@ -183,9 +183,11 @@ jobs:
       - name: Merge reports
         run: |
           mkdir -p all-blobs allure-results
-          find shards -path '*blob-report/*.zip' -exec cp {} all-blobs/ \;
+          # Имя блоба может совпасть у заданий с одним браузером (chromium и mobile-chromium) — добавляем имя артефакта.
+          for zip in shards/*/blob-report/*.zip; do [ -e "$zip" ] && cp "$zip" "all-blobs/$(basename "$(dirname "$(dirname "$zip")")")-$(basename "$zip")"; done
           find shards -path '*allure-results/*' -type f -exec cp {} allure-results/ \;
-          npx playwright merge-reports --reporter html,junit all-blobs
+          # Визуальные тесты пишут блоб в Docker (/work), остальные — на раннере: нужен общий testDir.
+          npx playwright merge-reports -c playwright.merge.config.ts --reporter html,junit all-blobs
           npx allure generate allure-results -o allure-report || echo "::warning::Allure report was not generated"
         env:
           PLAYWRIGHT_JUNIT_OUTPUT_NAME: junit-merged.xml
