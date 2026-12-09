@@ -68,10 +68,15 @@ test.describe("Запись и билеты", { tag: "@tickets" }, () => {
 });
 
 test.describe("Ассистент", { tag: "@assistant" }, () => {
-  test("TC-51 подсказка «Найди хакатон» возвращает карточку из афиши", async ({ assistant }) => {
+  test("TC-51 подсказка «Найди хакатон» возвращает карточку из афиши", async ({ assistant, api }) => {
+    // Ассистент показывает только предстоящие события, а даты сида стареют — берём ожидаемую карточку из афиши.
+    const response = await api.get("/events", undefined, { event_type: "hackathon", upcoming: true });
+    const [first] = (await response.json()).items as { title: string }[];
+    test.skip(!first, "в афише не осталось предстоящих хакатонов");
+
     await assistant.open();
     await assistant.useSuggestion("Найди хакатон");
 
-    await expect(assistant.history.getByRole("link", { name: "BSU Winter AI Hackathon" })).toBeVisible();
+    await expect(assistant.history.getByRole("link", { name: first.title })).toBeVisible();
   });
 });
