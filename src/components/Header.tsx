@@ -14,11 +14,13 @@ export function Header() {
   return (
     <header className={styles.header}>
       <div className={`container ${styles.inner}`}>
-        <Link href="/" className={styles.brand} aria-label="CampusMeet — на главную">
+        {/* Имя ссылки собирается из видимого текста (WCAG 2.5.3 «Label in Name», BUG-06). */}
+        <Link href="/" className={styles.brand}>
           <span className={styles.mark} aria-hidden="true">
             CM
           </span>
           <span className={styles.word}>CampusMeet</span>
+          <span className="visually-hidden"> — на главную</span>
         </Link>
         <nav className={styles.nav} aria-label="Основная навигация">
           {NAV.map((item) => (

@@ -1,0 +1,65 @@
+# Красный прогон до исправлений (chromium + api), 2026-12-02 03:16, коммит 0b371eb
+
+  ✓   1 [setup] › e2e/setup/auth.setup.ts:18:3 › вход attendee и сохранение storageState (67ms)
+  ✓   2 [setup] › e2e/setup/auth.setup.ts:18:3 › вход organizer и сохранение storageState (68ms)
+  ✘   6 [chromium] › e2e/specs/a11y/accessibility.spec.ts:29:3 › Доступность WCAG 2.1 AA (axe-core) › A11Y-03 форма входа и форма регистрации с ошибками @a11y (1.4s)
+  ✘   3 [chromium] › e2e/specs/a11y/accessibility.spec.ts:17:3 › Доступность WCAG 2.1 AA (axe-core) › A11Y-01 афиша @a11y (1.4s)
+  ✘   5 [chromium] › e2e/specs/a11y/accessibility.spec.ts:23:3 › Доступность WCAG 2.1 AA (axe-core) › A11Y-02 страница мероприятия @a11y (1.4s)
+  ✘   4 [chromium] › e2e/specs/a11y/accessibility.spec.ts:39:3 › Доступность WCAG 2.1 AA (axe-core) › A11Y-04 ассистент и страница 404 @a11y (1.4s)
+  ✘   9 [chromium] › e2e/specs/a11y/accessibility.spec.ts:48:3 › Доступность WCAG 2.1 AA (axe-core) › A11Y-05 билеты пользователя @a11y (1.3s)
+  ✘  10 [chromium] › e2e/specs/a11y/accessibility.spec.ts:58:5 › Доступность WCAG 2.1 AA (axe-core) › A11Y-06 кабинет организатора и форма мероприятия @a11y (1.5s)
+  ✘   8 [chromium] › e2e/specs/regression/defects.spec.ts:10:3 › Регрессия дефектов ЛР9 › BUG-01 поиск «%» не должен возвращать всю афишу @regression @bug (7.5s)
+  ✘   7 [chromium] › e2e/specs/regression/defects.spec.ts:18:3 › Регрессия дефектов ЛР9 › BUG-02 параметр next не уводит на внешний сайт после входа (open redirect) @regression @bug (8.1s)
+  ✘  11 [chromium] › e2e/specs/regression/defects.spec.ts:33:5 › Регрессия дефектов ЛР9 › кабинет организатора › BUG-03 больше 10 тем: форма объясняет ошибку, а не молчит @regression @bug (7.8s)
+  ✘  12 [chromium] › e2e/specs/regression/defects.spec.ts:47:5 › Регрессия дефектов ЛР9 › кабинет организатора › BUG-04 после сохранения изменений показывается «Изменения сохранены» @regression @bug (7.9s)
+  ✘  13 [chromium] › e2e/specs/regression/defects.spec.ts:57:5 › Регрессия дефектов ЛР9 › кабинет организатора › BUG-05 новый пункт программы сохраняется без ручной правки времени @regression @bug (7.9s)
+    test-results/specs-a11y-accessibility-Д-734be-1-AA-axe-core-A11Y-01-афиша-chromium/test-failed-1.png
+    test-results/specs-a11y-accessibility-Д-b8b5e-11Y-02-страница-мероприятия-chromium/test-failed-1.png
+    test-results/specs-a11y-accessibility-Д-e9837-орма-регистрации-с-ошибками-chromium/test-failed-1.png
+    test-results/specs-a11y-accessibility-Д-8144b-04-ассистент-и-страница-404-chromium/test-failed-1.png
+    test-results/specs-a11y-accessibility-Д-22a2b-A11Y-05-билеты-пользователя-chromium/test-failed-1.png
+    test-results/specs-a11y-accessibility-Д-56619-изатора-и-форма-мероприятия-chromium/test-failed-1.png
+    Error: expect(locator).toBeVisible() failed
+    test-results/specs-regression-defects-Р-e86ed-должен-возвращать-всю-афишу-chromium/test-failed-1.png
+    Error: expect(locator).toBeVisible() failed
+    test-results/specs-regression-defects-Р-9481b--после-входа-open-redirect--chromium/test-failed-1.png
+    Error: expect(locator).toHaveAccessibleDescription(expected) failed
+    test-results/specs-regression-defects-Р-c5732-бъясняет-ошибку-а-не-молчит-chromium/test-failed-1.png
+    Error: expect(locator).toBeVisible() failed
+    test-results/specs-regression-defects-Р-73591-ается-«Изменения-сохранены»-chromium/test-failed-1.png
+    Error: expect(locator).toBeVisible() failed
+    test-results/specs-regression-defects-Р-5c4b1-я-без-ручной-правки-времени-chromium/test-failed-1.png
+  11 failed
+  2 passed (19.9s)
+  ✘  1 [api] › e2e/specs/api/events.api.spec.ts:133:3 › API: мероприятия › API-18 [BUG-01] поиск: символы % и _ ищутся буквально, а не как шаблон LIKE @api @bug (99ms)
+    Expected: 0
+    Received: 9
+  1 failed
+
+# BUG-07 (A11Y-07, chromium, 2026-12-02 03:24): имя ссылки профиля на 375 px
+    Error: expect(locator).toHaveAccessibleName(expected) failed
+    Expected pattern: /Тест/
+    Received string:  "— профиль"
+  1 failed
+
+# BUG-08 (TC-20 + BUG-08, chromium и webkit, 2026-12-02 03:30): сброс фильтров сразу после поиска
+  ✘  3 [chromium] › e2e/specs/ui/catalogue.spec.ts:22:3 › Афиша › TC-20 поиск без совпадений — пустое состояние и сброс фильтров @catalogue (8.4s)
+  ✘  6 [chromium] › e2e/specs/regression/defects.spec.ts:18:3 › Регрессия дефектов ЛР9 › BUG-08 «Сбросить фильтры» сразу после поиска не возвращает старый запрос @regression @bug (8.4s)
+  ✘  4 [webkit] › e2e/specs/regression/defects.spec.ts:18:3 › Регрессия дефектов ЛР9 › BUG-08 «Сбросить фильтры» сразу после поиска не возвращает старый запрос @regression @bug (9.2s)
+  ✘  5 [webkit] › e2e/specs/ui/catalogue.spec.ts:22:3 › Афиша › TC-20 поиск без совпадений — пустое состояние и сброс фильтров @catalogue (9.2s)
+    Error: expect(page).toHaveURL(expected) failed
+    Expected: "http://localhost:3000/"
+    Received: "http://localhost:3000/?q=%D0%BD%D0%B5%D1%82-%D1%82%D0%B0%D0%BA%D0%BE%D0%B3%D0%BE-%D0%BC%D0%B5%D1%80%D0%BE%D0%BF%D1%80%D0%B8%D1%8F%D1%82%D0%B8%D1%8F"
+    test-results/specs-regression-defects-Р-ca875-не-возвращает-старый-запрос-chromium/test-failed-1.png
+    Error: expect(page).toHaveURL(expected) failed
+    Received string:  "http://localhost:3000/?q=%D0%BD%D0%B5%D1%82%D0%A2%D0%B0%D0%BA%D0%BE%D0%B3%D0%BEmx5v81qb72xye"
+    test-results/specs-ui-catalogue-Афиша-T-6b937--состояние-и-сброс-фильтров-chromium/test-failed-1.png
+    Error: expect(page).toHaveURL(expected) failed
+    Expected: "http://localhost:3000/"
+    Received: "http://localhost:3000/?q=%D0%BD%D0%B5%D1%82-%D1%82%D0%B0%D0%BA%D0%BE%D0%B3%D0%BE-%D0%BC%D0%B5%D1%80%D0%BE%D0%BF%D1%80%D0%B8%D1%8F%D1%82%D0%B8%D1%8F"
+    test-results/specs-regression-defects-Р-ca875-не-возвращает-старый-запрос-webkit/test-failed-1.png
+    Error: expect(locator).toHaveValue(expected) failed
+    Expected: ""
+    Received: "нетТакогоmx5v82r2xxwkz"
+    test-results/specs-ui-catalogue-Афиша-T-6b937--состояние-и-сброс-фильтров-webkit/test-failed-1.png
+  4 failed

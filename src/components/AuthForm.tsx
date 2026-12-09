@@ -5,13 +5,10 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { safeNext } from "@/lib/navigation";
 import styles from "./AuthForm.module.css";
 
 type Errors = Partial<Record<"full_name" | "email" | "password" | "form", string>>;
-
-function safeNext(value: string | null) {
-  return value && value.startsWith("/") && !value.startsWith("//") ? value : "/";
-}
 
 export function validate(mode: "login" | "register", values: Record<string, string>): Errors {
   const errors: Errors = {};

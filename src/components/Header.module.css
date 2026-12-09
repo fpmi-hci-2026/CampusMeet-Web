@@ -56,7 +56,14 @@
 }
 
 .profileName {
-  display: none;
+  /* На телефоне видна только иконка, но имя остаётся в доступном имени ссылки (BUG-07):
+     display:none убирал его, и скринридер читал «— профиль». */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .login span {
@@ -121,6 +128,10 @@
   }
 
   .profileName {
-    display: inline;
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
   }
 }

@@ -67,7 +67,9 @@ export function ManageEvent({ id }: { id: string }) {
       <div id="manage-panel" role="tabpanel" aria-labelledby={`mt-${tab}`}>
         {tab === "details" && (
           <>
-            <EventEditor key={event.version} initial={event} onSaved={(saved) => mutate(saved, { revalidate: false })} />
+            {/* key по id, а не по версии: смена версии после сохранения пересоздавала форму
+                и стирала сообщение «Изменения сохранены» (BUG-04). If-Match берёт актуальную версию из props. */}
+            <EventEditor key={event.id} initial={event} onSaved={(saved) => mutate(saved, { revalidate: false })} />
             {event.status === "draft" && (
               <div style={{ marginTop: "var(--s-7)" }}>
                 <button type="button" className="btn btn--danger" onClick={() => setConfirmDelete(true)}>

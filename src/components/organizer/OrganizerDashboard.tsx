@@ -49,7 +49,11 @@ export function OrganizerDashboard() {
         </div>
       </dl>
 
-      {isLoading && <div className="skeleton" style={{ height: "14rem" }} aria-hidden="true" />}
+      {isLoading && (
+        <div className="skeleton" style={{ height: "14rem" }} role="status" aria-label="Загружаем мероприятия">
+          <span className="visually-hidden">Загружаем мероприятия…</span>
+        </div>
+      )}
       {error && <p className="alert alert--error" role="alert">Не удалось загрузить мероприятия: {error.message}</p>}
       {!isLoading && !error && (
         <div className={styles.tableWrap} tabIndex={0} role="region" aria-label="Мероприятия организатора">
